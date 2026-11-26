@@ -1,0 +1,24 @@
+# Build output
+bin/
+obj/
+.vs/
+*.user
+*.suo
+
+# Blog corpus: kept locally, never pushed (folders kept via .gitkeep)
+src/LocalRagPocHybrid/data/blogs/*
+!src/LocalRagPocHybrid/data/blogs/.gitkeep
+src/WordPressPostTextExporter/blog-text-files/*
+!src/WordPressPostTextExporter/blog-text-files/.gitkeep
+
+# Raw WordPress export (source of the blog text)
+*.WordPress.xml
+
+# Generated search index (rebuilt by re-indexing)
+**/data/hybrid-index.db
+**/data/*.db-shm
+**/data/*.db-wal
+
+# Local Claude settings / archives
+.claude/settings.local.json
+*.zip

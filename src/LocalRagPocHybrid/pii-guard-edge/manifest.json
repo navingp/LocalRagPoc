@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "PII Guard",
+  "version": "1.0.0",
+  "description": "Warns you before personal or sensitive information is sent to chatbots and websites.",
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["detector.js", "content.js"],
+      "css": ["styles.css"],
+      "run_at": "document_start",
+      "all_frames": false
+    }
+  ]
+}

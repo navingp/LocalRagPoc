@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="../WordPressPostTextExporter/WordPressPostTextExporter.csproj" />
+  <Project Path="LocalRagPoc.csproj" />
+</Solution>

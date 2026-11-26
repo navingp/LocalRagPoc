@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Local RAG POC - Hybrid Search</title>
+<style>
+body{font-family:system-ui,Segoe UI,sans-serif;max-width:900px;margin:30px auto;padding:0 18px;line-height:1.5;color:#222}
+section{border:1px solid #ddd;border-radius:12px;padding:18px;margin:18px 0}
+textarea{width:100%;box-sizing:border-box;min-height:85px;padding:10px;font:inherit;border:1px solid #aaa;border-radius:7px}
+button{padding:10px 14px;border:0;border-radius:7px;background:#222;color:white;cursor:pointer;margin:8px 0}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f6f6f6;padding:12px;border-radius:8px}.muted{color:#666}.result{border-top:1px solid #ddd;padding:12px 0}
+</style></head><body>
+<h1>Local RAG POC - Hybrid Search</h1><p class="muted">ASP.NET Core + Ollama + Qdrant vector search + SQLite FTS5/BM25 keyword search, combined with Reciprocal Rank Fusion (RRF). All local.</p>
+<section><h2>1. Health check</h2><button onclick="health()">Check services</button><pre id="health">Not checked yet.</pre></section>
+<section><h2>2. Ingest blogs</h2><p>Put UTF-8 <code>.txt</code> files in <code>data/blogs</code>, then click below.</p>
+<button onclick="ingest()">Ingest text files</button><pre id="ingest">Not started.</pre></section>
+<section><h2>3. Hybrid search</h2><textarea id="query" placeholder="How can AI improve customer service?"></textarea><button onclick="search()">Search</button><div id="results"></div></section>
+<section><h2>4. Generate an article with RAG</h2><textarea id="topic" placeholder="Write an article about how AI is changing customer service using our blogs."></textarea><button onclick="article()">Generate article</button><pre id="article">Your article will appear here.</pre></section>
+<script>
+async function post(url,body){let r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});let d=await r.json();if(!r.ok)throw Error(d.error||d.title||JSON.stringify(d));return d}
+async function health(){try{let r=await fetch("/api/health");document.querySelector("#health").textContent=JSON.stringify(await r.json(),null,2)}catch(e){document.querySelector("#health").textContent=e.message}}
+async function ingest(){let e=document.querySelector("#ingest");e.textContent="Working; embedding can take a little while...";try{e.textContent=JSON.stringify(await post("/api/ingest",{}),null,2)}catch(x){e.textContent=x.message}}
+async function search(){let e=document.querySelector("#results");e.textContent="Searching...";try{let d=await post("/api/search",{query:document.querySelector("#query").value,limit:5});e.innerHTML="";d.results.forEach((r,i)=>{let div=document.createElement("div");div.className="result";let p=document.createElement("pre");p.textContent=`${i+1}. ${r.source} · chunk ${r.chunkIndex} · RRF ${r.score.toFixed(4)} · vector rank ${r.denseRank ?? "—"} · keyword rank ${r.keywordRank ?? "—"}\n\n${r.text}`;div.appendChild(p);e.appendChild(div)});if(!d.results.length)e.textContent="No results; ingest blogs first."}catch(x){e.textContent=x.message}}
+async function article(){let e=document.querySelector("#article");e.textContent="Generating; this can take a minute...";try{let d=await post("/api/article",{topic:document.querySelector("#topic").value,limit:8});e.textContent=d.article+"\n\n--- Retrieved source files ---\n"+d.sources.join("\n")}catch(x){e.textContent=x.message}}
+</script></body></html>

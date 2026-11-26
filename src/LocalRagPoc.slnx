@@ -1,0 +1,6 @@
+<Solution>
+  <Folder Name="/LocalRagPocHybrid/">
+    <Project Path="LocalRagPocHybrid/LocalRagPoc.csproj" />
+  </Folder>
+  <Project Path="WordPressPostTextExporter/WordPressPostTextExporter.csproj" />
+</Solution>
